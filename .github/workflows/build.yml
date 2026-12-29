@@ -24,7 +24,7 @@ jobs:
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ ${#KS_PASS} -lt 6 ]; then
-            echo "::error::Secret KEYSTORE_PASSWORD minimal 6 karakter"; exit 1
+            echo "::error::Secret satriaganteng"; exit 1
           fi
           if [ ! -f signing-baru.jks ]; then
             keytool -genkeypair -keystore signing-baru.jks -storetype PKCS12 \
