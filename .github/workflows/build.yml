@@ -3,7 +3,7 @@ name: Build APK
 on:
   workflow_dispatch:
   push:
-    paths: [recents.zip, .github/workflows/build.yml]
+    paths: ['**.zip', .github/workflows/build.yml]
 
 jobs:
   build:
@@ -17,7 +17,22 @@ jobs:
           java-version: '21'
 
       - name: Ekstrak source
-        run: unzip -q recents.zip
+        run: |
+          if [ ! -f Recents-OneOSRoot/settings.gradle.kts ]; then
+            found=()
+            while IFS= read -r -d '' z; do
+              if unzip -Z1 "$z" 2>/dev/null | grep -qx 'Recents-OneOSRoot/settings.gradle.kts'; then
+                found+=("$z")
+              fi
+            done < <(find . -iname '*.zip' -not -path './.git/*' -print0)
+            if [ ${#found[@]} -ne 1 ]; then
+              echo "::error::Harus ada tepat satu ZIP source, ditemukan ${#found[@]}: ${found[*]}"
+              echo "Isi repo:"; git ls-files
+              exit 1
+            fi
+            echo "Memakai ${found[0]}"
+            unzip -q "${found[0]}"
+          fi
 
       - name: Build release
         working-directory: Recents-OneOSRoot
